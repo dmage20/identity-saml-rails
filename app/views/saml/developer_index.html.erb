@@ -1,0 +1,124 @@
+<div class="usa-overlay"></div>
+<header class="usa-header usa-header--basic margin-bottom-4" role="banner">
+  <div class="usa-nav-container">
+    <div class="usa-navbar">
+      <div class="usa-logo" id="basic-logo">
+        <em class="usa-logo__text">
+          <a href="/" title="Home" aria-label="Home">Login.gov Integrator Console</a>
+        </em>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="padding-y-4">
+  <div class="grid-container" data-controller="payload-preview">
+    
+    <% flash.each do |type, message| %>
+      <div class="usa-alert usa-alert--<%= type == 'error' ? 'error' : 'success' %> margin-bottom-4">
+        <div class="usa-alert__body">
+          <h4 class="usa-alert__heading"><%= type.capitalize %></h4>
+          <p class="usa-alert__text"><%= message %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="grid-row grid-gap">
+      <!-- Left Column: Control Panel -->
+      <div class="tablet:grid-col-5">
+        <h1 class="margin-top-0">SAML Configuration</h1>
+        <p class="usa-intro">Adjust parameters to generate a live payload.</p>
+
+        <form action="<%= login_path %>" method="GET" id="login-form" data-turbo="false">
+          <div class="usa-card__container margin-bottom-3">
+            <div class="usa-card__header">
+              <h2 class="usa-card__heading">NIST Assurances</h2>
+            </div>
+            <div class="usa-card__body">
+              <label class="usa-label" for="aal">Authentication Assurance Level (AAL)</label>
+              <div class="usa-hint">Dictates MFA strictness.</div>
+              <select name="aal" id="aal" class="usa-select" data-payload-preview-target="aal" data-action="change->payload-preview#update">
+                <% aal_select_options.each do |value, label| %>
+                  <option value="<%= value %>" <%= 'selected="true"' if auth_context.aal == value %>><%= label %></option>
+                <% end %>
+              </select>
+
+              <label class="usa-label margin-top-3" for="ial">Identity Assurance Level (IAL)</label>
+              <div class="usa-hint">Dictates identity proofing requirements.</div>
+              <select name="ial" id="ial" class="usa-select" data-payload-preview-target="ial" data-action="change->payload-preview#update">
+                <% ial_select_options.each do |value, label| %>
+                  <option value="<%= value %>" <%= 'selected="true"' if auth_context.ial == value %>><%= label %></option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+
+          <div class="usa-card__container margin-bottom-3">
+            <div class="usa-card__header">
+              <h2 class="usa-card__heading">Protocol Settings</h2>
+            </div>
+            <div class="usa-card__body">
+              <label class="usa-label" for="force_authn">ForceAuthn</label>
+              <div class="usa-hint">Force user to re-authenticate regardless of active sessions.</div>
+              <select name="force_authn" id="force_authn" class="usa-select">
+                <% force_authn_options.each do |value, label| %>
+                  <option value="<%= value %>" <%= 'selected="true"' if auth_context.force_authn == value %>><%= label %></option>
+                <% end %>
+              </select>
+
+              <label class="usa-label margin-top-3" for="skip_encryption">Payload Security</label>
+              <select name="skip_encryption" id="skip_encryption" class="usa-select">
+                <% skip_encryption_options.each do |value, label| %>
+                  <option value="<%= value %>" <%= 'selected="true"' if auth_context.skip_encryption == value %>><%= label %></option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+
+          <div class="usa-card__container margin-bottom-3">
+            <div class="usa-card__header">
+              <h2 class="usa-card__heading">Requested Attributes</h2>
+            </div>
+            <div class="usa-card__body">
+              <script type="application/json" id="default-scopes">
+                <%= default_requested_attributes_by_ial.to_json %>
+              </script>
+              <fieldset class="usa-fieldset">
+                <legend class="usa-sr-only">Requested Attributes</legend>
+                <div class="grid-row">
+                  <% requested_attributes_options.each do |scope| %>
+                    <div class="tablet:grid-col-6">
+                      <lg-scope scope="<%= scope %>" default-scopes-element="default-scopes" ial-element="ial" class="display-block">
+                        <label>
+                          <input type="checkbox" name="requested_attributes[]" value="<%= scope %>">
+                          <%= scope %>
+                        </label>
+                      </lg-scope>
+                    </div>
+                  <% end %>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+
+          <button type="submit" class="usa-button usa-button--big width-full">Sign In with Login.gov</button>
+        </form>
+      </div>
+
+      <!-- Right Column: Payload Context -->
+      <div class="tablet:grid-col-7 bg-base-lightest padding-3">
+        <h2 class="margin-top-0">Live Payload Preview</h2>
+        <p>This shows exactly what your <code>&lt;RequestedAuthnContext&gt;</code> element will look like in the XML payload sent to Login.gov based on your current dropdown selections.</p>
+        
+        <div class="bg-black text-white padding-2 margin-top-2 font-mono-sm" style="border-radius: 4px; overflow-x: auto;">
+          <pre><code data-payload-preview-target="xml">
+<!-- Dynamic XML will appear here -->
+          </code></pre>
+        </div>
+        
+        <h3 class="margin-top-4">Why this matters</h3>
+        <p>Login.gov uses these namespaces to mathematically guarantee that your users pass the exact NIST compliance thresholds your agency requires. Instead of configuring complex server-side rules, you simply tell the SAML Client what namespaces to request, and Login.gov handles the rest!</p>
+      </div>
+    </div>
+  </div>
+</main>
