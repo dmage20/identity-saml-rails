@@ -12,7 +12,7 @@ class CurrentUser
   end
 
   def attributes
-    JSON.parse(@session[:attributes] || '{}')
+    JSON.parse(@session[:attributes] || "{}")
   end
 
   def authenticated?
@@ -20,9 +20,9 @@ class CurrentUser
   end
 
   def self.login!(session, response)
-    user_uuid = response.name_id.gsub(/^_/, '')
+    user_uuid = response.name_id.gsub(/^_/, "")
     session[:userid] = user_uuid
-    session[:email] = response.attributes['email']
+    session[:email] = response.attributes["email"]
     session[:attributes] = response.attributes.to_h.to_json
   end
 

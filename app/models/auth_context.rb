@@ -3,8 +3,8 @@ class AuthContext
 
   def initialize(params:, session:, requested_attributes_opts:)
     @session = session
-    @aal = get_param(params, :aal, %w[sp 1 2 2-phishing_resistant 2-hspd12]) || '2'
-    @ial = get_param(params, :ial, %w[sp 1 2 0 facial-match-preferred facial-match-required step-up]) || '1'
+    @aal = get_param(params, :aal, %w[sp 1 2 2-phishing_resistant 2-hspd12]) || "2"
+    @ial = get_param(params, :ial, %w[sp 1 2 0 facial-match-preferred facial-match-required step-up]) || "1"
     @ial = prepare_step_up_flow(@ial, @aal)
     @force_authn = get_param(params, :force_authn, %w[true false])
     @skip_encryption = get_param(params, :skip_encryption, %w[true false])
@@ -24,9 +24,9 @@ class AuthContext
   end
 
   def prepare_step_up_flow(ial, aal)
-    if ial == 'step-up'
-      ial = '1'
-      @session[:step_up_enabled] = 'true'
+    if ial == "step-up"
+      ial = "1"
+      @session[:step_up_enabled] = "true"
       @session[:step_up_aal] = aal if %r{^\d$}.match?(aal)
     else
       @session.delete(:step_up_enabled)
